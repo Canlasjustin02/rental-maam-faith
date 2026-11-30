@@ -5,6 +5,7 @@ import {
   getOwnerRealEstates,
   getSingleProperty,
   updatePropertyDetails,
+  updatePropertyAvailability,
   deleteProperty,
 } from "../controllers/ownerPropertyController.js";
 import upload from "../middleware/multerImageMiddleware.js";
@@ -36,6 +37,12 @@ router.get("/:slug", getSingleProperty);
  * @route PATCH /api/owner/real-estate/update/:slug
  */
 router.patch("/update/:slug", updatePropertyDetails);
+
+/**
+ * @description Update Property Availability
+ * @route PATCH /api/owner/real-estate/availability/:slug
+ */
+router.patch("/availability/:slug", updatePropertyAvailability);
 
 /**
  * @description Delete Property

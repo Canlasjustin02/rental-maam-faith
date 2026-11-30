@@ -5,7 +5,7 @@ dotenv.config();
 
 const ENV = process.env.NODE_ENV || process.env.ENVIRONMENT;
 
-const resend = new Resend(process.env.RESEND_API);
+const resend = process.env.RESEND_API ? new Resend(process.env.RESEND_API) : null;
 
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST,
@@ -21,7 +21,7 @@ const transporter = nodemailer.createTransport({
  */
 export const sendEmail = async (to, from, subject, body) => {
   try {
-    if (ENV === "production") {
+    if (ENV === "production" && resend) {
       return await resend.emails.send({
         from: 'Property Plus <' + process.env.RESEND_EMAIL_HOST + '>',
         to: [to],

@@ -52,6 +52,21 @@ export const updateRealEstateDetail = createAsyncThunk(
   }
 );
 
+export const updateRealEstateAvailability = createAsyncThunk(
+  "updateRealEstateAvailability",
+  async ({ slug, isAvailable }, thunkAPI) => {
+    try {
+      const { data } = await axiosFetch.patch(
+        `/owner/real-estate/availability/${slug}`,
+        { isAvailable }
+      );
+      return await data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response.data.msg);
+    }
+  }
+);
+
 export const deleteProperty = createAsyncThunk(
   "deleteProperty",
   async ({ slug }, thunkAPI) => {
@@ -153,6 +168,25 @@ const realEstateOwnerSlice = createSlice({
         state.alertType = "success";
       })
       .addCase(updateRealEstateDetail.rejected, (state, action) => {
+        state.isProcessing = false;
+        state.alertFlag = true;
+        state.alertMsg = action.payload;
+        state.alertType = "error";
+      })
+      .addCase(updateRealEstateAvailability.pending, (state) => {
+        state.isProcessing = true;
+      })
+      .addCase(updateRealEstateAvailability.fulfilled, (state, action) => {
+        state.isProcessing = false;
+        state.realEstate = action.payload.updatedRealEstate;
+        state.alertFlag = true;
+        state.alertMsg = `Property marked as ${action.payload.updatedRealEstate.isAvailable
+          ? "available"
+          : "unavailable"
+          }`;
+        state.alertType = "success";
+      })
+      .addCase(updateRealEstateAvailability.rejected, (state, action) => {
         state.isProcessing = false;
         state.alertFlag = true;
         state.alertMsg = action.payload;

@@ -11,6 +11,7 @@ const getAllProperties = async (req, res) => {
 
   const queryObject = {
     status: true, //only show properties that are available
+    isAvailable: { $ne: false },
   };
 
   if (search) {
@@ -54,7 +55,11 @@ const getSingleProperty = async (req, res) => {
   const { slug } = req.params;
   const { userId } = req.user;
 
-  const realEstate = await RealEstate.findOne({ slug }).populate({
+  const realEstate = await RealEstate.findOne({
+    slug,
+    status: true,
+    isAvailable: { $ne: false },
+  }).populate({
     path: "propertyOwner",
     select: "-password -createdAt -updatedAt -__v -contacts",
   });
@@ -146,7 +151,9 @@ const getAllSavedProperties = async (req, res) => {
   }
 
   // reverse the saved properties array to show the latest saved property first
-  currentTenantUser.savedProperties.reverse();
+  currentTenantUser.savedProperties = currentTenantUser.savedProperties
+    .filter((property) => property && property.status && property.isAvailable !== false)
+    .reverse();
 
   res.json({ savedProperties: currentTenantUser.savedProperties });
 };

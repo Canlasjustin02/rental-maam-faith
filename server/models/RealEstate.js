@@ -97,6 +97,10 @@ const RealEstateSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    isAvailable: {
+      type: Boolean,
+      default: true,
+    },
 
     realEstateImages: [Object],
 

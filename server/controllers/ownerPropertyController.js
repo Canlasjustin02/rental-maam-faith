@@ -138,6 +138,41 @@ const updatePropertyDetails = async (req, res) => {
 };
 
 /**
+ * @description Update property availability
+ * @returns {object} updatedRealEstate
+ */
+const updatePropertyAvailability = async (req, res) => {
+  const { isAvailable } = req.body;
+  if (typeof isAvailable !== "boolean") {
+    throw new BadRequestError("Availability must be a boolean");
+  }
+
+  const { slug } = req.params;
+  const realEstate = await RealEstate.findOne({ slug });
+
+  if (!realEstate) {
+    throw new NotFoundError("Property not found");
+  }
+
+  if (realEstate.propertyOwner.toString() !== req.user.userId) {
+    throw new ForbiddenRequestError(
+      "You are not authorized to update this property"
+    );
+  }
+
+  if (!realEstate.status) {
+    throw new BadRequestError(
+      "Availability cannot be changed while the property has an active lease"
+    );
+  }
+
+  realEstate.isAvailable = isAvailable;
+  await realEstate.save();
+
+  res.json({ updatedRealEstate: realEstate });
+};
+
+/**
  * @description Update Property Details
  * @returns message
  */
@@ -188,5 +223,6 @@ export {
   getOwnerRealEstates,
   getSingleProperty,
   updatePropertyDetails,
+  updatePropertyAvailability,
   deleteProperty,
 };

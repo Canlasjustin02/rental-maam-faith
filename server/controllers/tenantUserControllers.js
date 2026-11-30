@@ -26,7 +26,11 @@ const getSingleOwnerUser = async (req, res) => {
   const currentTenantUser = await TenantUser.findById(userId);
   const isContact = currentTenantUser.contacts.includes(ownerId.toString());
 
-  const realEstates = await RealEstate.find({ propertyOwner: user._id, status: true });
+  const realEstates = await RealEstate.find({
+    propertyOwner: user._id,
+    status: true,
+    isAvailable: { $ne: false },
+  });
 
   res.json({ user, realEstates, isContact });
 };

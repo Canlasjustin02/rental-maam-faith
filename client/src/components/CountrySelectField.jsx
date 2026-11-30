@@ -49,11 +49,6 @@ const CountrySelectField = ({
                     onChange={handleChange}
                     value={value}
                     required
-                    slotProps={{
-                        htmlInput: {
-                            ...params.inputProps,
-                        },
-                    }}
                 />
             )}
         />

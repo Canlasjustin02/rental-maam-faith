@@ -1,8 +1,8 @@
 const config = {
     development: {
-        API_BASE_URL: 'http://localhost:5000/api',
-        SOCKET_URL: 'http://localhost:5000',
-        APP_BASE_URL: 'http://localhost:3000'
+        API_BASE_URL: '/api',
+        SOCKET_URL: window.location.origin,
+        APP_BASE_URL: window.location.origin
     },
     production: {
         API_BASE_URL: '/api',  // Proxied through nginx

@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   getRealEstateDetail,
   deleteProperty,
+  updateRealEstateAvailability,
   clearAlert,
 } from "../../features/realEstateOwner/realEstateOwnerSlice";
 import {
@@ -127,53 +128,83 @@ const PersonalRealEstateDetail = () => {
               </div>
               {/* Render the edit and create lease if the real estate property is available for rental */}
               {realEstate?.status === true ? (
-                <div className="flex flex-wrap gap-4 mt-2 text-center">
-                  <Button
-                    variant="contained"
-                    color="secondary"
-                    sx={{ color: "#fff" }}
-                    size="small"
-                    onClick={() => {
-                      navigate(`/owner/real-estate/update/${slug}`);
-                    }}
-                    startIcon={<BorderColorIcon />}
-                  >
-                    Edit
-                  </Button>
-                  <Link
-                    to={`/owner/lease/create/${slug}`}
-                  >
+                <div className="flex flex-col items-start gap-4 mt-2">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="font-semibold">
+                      Availability:{" "}
+                      {realEstate.isAvailable === false
+                        ? "Not available"
+                        : "Available"}
+                    </span>
+                    <Button
+                      disabled={isProcessing}
+                      variant="outlined"
+                      color={
+                        realEstate.isAvailable === false ? "success" : "warning"
+                      }
+                      size="small"
+                      onClick={() =>
+                        dispatch(
+                          updateRealEstateAvailability({
+                            slug,
+                            isAvailable: realEstate.isAvailable === false,
+                          })
+                        )
+                      }
+                    >
+                      {realEstate.isAvailable === false
+                        ? "Mark as Available"
+                        : "Mark as Not Available"}
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-4 text-center">
                     <Button
                       variant="contained"
+                      color="secondary"
                       sx={{ color: "#fff" }}
                       size="small"
-                      startIcon={<GavelIcon />}
+                      onClick={() => {
+                        navigate(`/owner/real-estate/update/${slug}`);
+                      }}
+                      startIcon={<BorderColorIcon />}
                     >
-                      Create Lease
+                      Edit
                     </Button>
-                  </Link>
-                  <Button
-                    disabled={
-                      isProcessing || (alertFlag && alertType === "success")
-                    }
-                    variant="contained"
-                    color="error"
-                    sx={{ color: "#fff" }}
-                    size="small"
-                    onClick={handleModalOpen}
-                    startIcon={<DeleteForeverRoundedIcon />}
-                  >
-                    {isProcessing ? (
-                      <CircularProgress
-                        size={24}
-                        sx={{
-                          color: "#fff",
-                        }}
-                      />
-                    ) : (
-                      "Delete Property"
+                    {realEstate.isAvailable !== false && (
+                      <Link to={`/owner/lease/create/${slug}`}>
+                        <Button
+                          variant="contained"
+                          sx={{ color: "#fff" }}
+                          size="small"
+                          startIcon={<GavelIcon />}
+                        >
+                          Create Lease
+                        </Button>
+                      </Link>
                     )}
-                  </Button>
+                    <Button
+                      disabled={
+                        isProcessing || (alertFlag && alertType === "success")
+                      }
+                      variant="contained"
+                      color="error"
+                      sx={{ color: "#fff" }}
+                      size="small"
+                      onClick={handleModalOpen}
+                      startIcon={<DeleteForeverRoundedIcon />}
+                    >
+                      {isProcessing ? (
+                        <CircularProgress
+                          size={24}
+                          sx={{
+                            color: "#fff",
+                          }}
+                        />
+                      ) : (
+                        "Delete Property"
+                      )}
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <div className="">

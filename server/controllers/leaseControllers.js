@@ -52,6 +52,9 @@ const createLease = async (req, res) => {
   if (!leaseProperty) {
     throw new NotFoundError("Real estate not found");
   }
+  if (!leaseProperty.status || leaseProperty.isAvailable === false) {
+    throw new BadRequestError("This property is not available for lease");
+  }
 
   const lease = await Lease.create(req.body);
   const to = tenantUser.email;
